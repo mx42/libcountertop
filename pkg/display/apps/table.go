@@ -29,6 +29,16 @@ func NewTable() *Table {
 			},
 			func(c *schema.Apps) *[]string { return &c.Dock },
 		),
+		ids(
+			Setting{
+				Name:     "disabled",
+				Group:    Group,
+				ID:       "app_disabled",
+				Icon:     "mdi:eye-off",
+				NoEntity: true,
+			},
+			func(c *schema.Apps) *[]string { return &c.Disabled },
+		),
 	}
 	return setting.NewTable("apps", []setting.Group{Group}, rows,
 		setting.Messages{Text: say.T, Missing: say.Missing})

@@ -121,6 +121,7 @@ func (a *Apps) List() []App {
 	a.mu.Lock()
 	list := slices.Clone(a.list)
 	a.mu.Unlock()
+	list = slices.DeleteFunc(list, func(app App) bool { return a.Disabled(app.ID) })
 	return ordered(list, a.options.Settings.Read().Order)
 }
 
@@ -134,6 +135,10 @@ func ordered(list []App, order []string) []App {
 		}
 	}
 	return append(out, list...)
+}
+
+func (a *Apps) Disabled(id string) bool {
+	return slices.Contains(a.options.Settings.Read().Disabled, id)
 }
 
 func (a *Apps) Docked(id string) bool {

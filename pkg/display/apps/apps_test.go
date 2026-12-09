@@ -182,3 +182,49 @@ func TestOpenNamedListsTheAppsWhenNothingMatches(t *testing.T) {
 		t.Error("the screen woke for an app that does not exist")
 	}
 }
+
+func TestDisabledAppsAreLeftOutOfTheList(t *testing.T) {
+	a, st, _ := rig(t)
+	if err := st.Update(func(c *schema.Apps) { c.Disabled = []string{"notes"} }); err != nil {
+		t.Fatal(err)
+	}
+
+	if got, want := appIDs(a.List()), []string{"player", "calls"}; !slices.Equal(got, want) {
+		t.Errorf("list %v, want %v", got, want)
+	}
+}
+
+func TestDisabledAppsAreLeftOutOfTheDockEvenWhenStarred(t *testing.T) {
+	a, st, _ := rig(t)
+	a.SetDocked("notes", true)
+	if err := st.Update(func(c *schema.Apps) { c.Disabled = []string{"notes"} }); err != nil {
+		t.Fatal(err)
+	}
+
+	if got, want := labels(a.Dock()), []string{"player", "calls"}; !slices.Equal(got, want) {
+		t.Errorf("dock %v, want %v", got, want)
+	}
+}
+
+func TestTheDisabledRowReadsAndWritesIDs(t *testing.T) {
+	tb := NewTable()
+	var c schema.Apps
+	if err := tb.MustRow("disabled").Write(&c, " youtube, ,twitch "); err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"youtube", "twitch"}; !slices.Equal(c.Disabled, want) {
+		t.Errorf("disabled %v, want %v", c.Disabled, want)
+	}
+	if got := tb.MustRow("disabled").Read(&c); got != "youtube,twitch" {
+		t.Errorf("read %q", got)
+	}
+}
+
+func TestCloneCopiesTheDisabledList(t *testing.T) {
+	a := schema.Apps{Disabled: []string{"youtube"}}
+	b := a.Clone()
+	b.Disabled[0] = "twitch"
+	if a.Disabled[0] != "youtube" {
+		t.Error("Clone shares the disabled list")
+	}
+}
