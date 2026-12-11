@@ -31,13 +31,13 @@ func NewTable() *Table {
 		),
 		ids(
 			Setting{
-				Name:     "disabled",
+				Name:     "hidden",
 				Group:    Group,
-				ID:       "app_disabled",
+				ID:       "app_hidden",
 				Icon:     "mdi:eye-off",
 				NoEntity: true,
 			},
-			func(c *schema.Apps) *[]string { return &c.Disabled },
+			func(c *schema.Apps) *[]string { return &c.Hidden },
 		),
 	}
 	return setting.NewTable("apps", []setting.Group{Group}, rows,
